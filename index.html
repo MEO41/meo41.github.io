@@ -1,0 +1,71 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A research project on thrust vector control for an electric landing vehicle, with a prototype demonstration and measured attitude response.">
+  <title>Managing Control Authority in a Gimballed Electric Landing Vehicle</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="project container">
+  <h1>Managing Control Authority in a Gimballed Electric Landing Vehicle</h1>
+  <p class="subtitle">Agile manoeuvring, landing and recovery</p>
+  <p class="authors">Ensar Tokyay, Muhammed Emin Onay, Kasım Serbest</p>
+  <p class="affiliation">Department of Mechatronics Engineering, Sakarya University of Applied Sciences</p>
+</header>
+
+<main>
+  <section class="container demo" aria-label="Prototype demonstration">
+    <video controls playsinline preload="metadata" poster="assets/demo-poster.webp" aria-label="TVC hopper demonstration">
+      <source src="assets/demo.mp4" type="video/mp4">
+      <a href="assets/demo.mp4">Download the demonstration video</a>
+    </video>
+    <p class="caption">TVC hopper project demonstration.</p>
+  </section>
+
+  <section class="band">
+    <div class="container reading">
+      <h2>Project Overview</h2>
+      <p>In a gimballed landing vehicle, the same thrust that supports the vehicle also produces the torque that corrects its attitude. Reducing thrust during a manoeuvre therefore reduces the available control authority. We study how that coupling affects trajectory planning, landing and recovery on a small electric platform.</p>
+      <p>The project pairs six-degree-of-freedom simulation with a tethered hardware prototype. We use the simulator to study manoeuvres and recovery, and the prototype to measure attitude response under PID control.</p>
+    </div>
+  </section>
+
+  <section class="container reading">
+    <h2>Method</h2>
+    <p>We optimise trajectories with actuator constraints and track them with a time-varying linear quadratic regulator. The simulated vehicle places both propellers on a shared gimbal. A reduced model helps isolate the effects of thrust limits and the way the controller prioritises attitude and position.</p>
+  </section>
+
+  <section class="band">
+    <div class="container reading">
+      <h2>Hardware Prototype</h2>
+      <figure class="prototype">
+        <a href="assets/prototype.webp"><img src="assets/prototype.webp" alt="Suspended TVC hopper prototype with numbered callouts on its sensors, electronics, propulsion and gimbal."></a>
+        <figcaption>The first prototype uses a fixed upper propeller and a gimballed lower propeller.</figcaption>
+      </figure>
+      <ol class="parts">
+        <li>MPU6050 inertial measurement unit</li>
+        <li>Raspberry Pi Pico 2</li>
+        <li>Raspberry Pi 5</li>
+        <li>Electronic speed controller and LiPo battery</li>
+        <li>Gimbal</li>
+        <li>900 KV brushless motors</li>
+        <li>Range sensor</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="container reading">
+    <h2>Real Hardware Test</h2>
+    <p>A 32.15-second PID run recorded 322 attitude samples. The combined X/Y RMS error was <strong>7.20°</strong>, and the median recovery time across seven detected peaks was <strong>2.10 s</strong>. Recovery uses a 5° band with a dwell time of at least 0.5 s.</p>
+    <figure>
+      <img class="plot" src="assets/pid-test.png" loading="lazy" alt="Combined PID attitude error over time, with seven labelled peak markers and a horizontal 5 degree recovery threshold.">
+      <figcaption>Combined attitude error from the recorded PID run. Circles mark the seven peaks used to measure recovery.</figcaption>
+    </figure>
+    <p>The reinforcement learning policy was evaluated offline on recorded observations. Its recovery performance on the physical prototype has yet to be measured.</p>
+  </section>
+</main>
+<footer class="band"><div class="container">Page format inspired by the <a href="https://sony.github.io/CaR/">CaR project page</a>.</div></footer>
+</body>
+</html>
