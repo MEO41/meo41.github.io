@@ -1,0 +1,117 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A research project on thrust vector control for an electric landing vehicle, with a prototype demonstration and measured attitude response.">
+  <title>Managing Control Authority in a Gimballed Electric Landing Vehicle</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav class="site-nav container" aria-label="Project navigation">
+  <a class="home-link" href="../">← Research Projects</a>
+  <div><a href="#simulation">Simulation</a><a href="#hardware">Hardware</a><a href="#comparison">PID vs RL</a></div>
+</nav>
+<header class="project container">
+  <h1>Managing Control Authority in a Gimballed Electric Landing Vehicle</h1>
+  <p class="subtitle">Agile manoeuvring, landing and recovery</p>
+  <p class="authors">Ensar Tokyay, Muhammed Emin Onay, Kasım Serbest</p>
+  <p class="affiliation">Department of Mechatronics Engineering, Sakarya University of Applied Sciences</p>
+</header>
+
+<main>
+  <section class="container demo" aria-label="Prototype demonstration">
+    <div class="demo-copy">
+      <p class="eyebrow">THRUST VECTOR CONTROL</p>
+      <h2>From trajectory planning to the test rig</h2>
+      <p>Explore an electric hopper through simulated manoeuvres, a tethered hardware experiment and an offline comparison of its servo commands.</p>
+      <a class="button" href="#comparison">See the PID–RL comparison ↓</a>
+    </div>
+    <figure>
+      <video controls playsinline preload="metadata" poster="assets/demo-poster.webp" aria-label="TVC hopper demonstration">
+        <source src="assets/demo.mp4" type="video/mp4">
+        <a href="assets/demo.mp4">Download the demonstration video</a>
+      </video>
+      <figcaption>TVC hopper demonstration.</figcaption>
+    </figure>
+  </section>
+
+  <section class="band">
+    <div class="container reading">
+      <h2>Project Overview</h2>
+      <p>In a gimballed landing vehicle, the same thrust that supports the vehicle also produces the torque that corrects its attitude. Reducing thrust during a manoeuvre therefore reduces the available control authority. We study how that coupling affects trajectory planning, landing and recovery on a small electric platform.</p>
+      <p>The project pairs six-degree-of-freedom simulation with a tethered hardware prototype. We use the simulator to study manoeuvres and recovery, and the prototype to measure attitude response under PID control.</p>
+    </div>
+  </section>
+
+  <section class="container reading wide" id="simulation">
+    <h2>Simulated Manoeuvres</h2>
+    <p class="section-intro">We optimise trajectories with actuator constraints and track them with a time-varying linear quadratic regulator. The examples below show the simulated vehicle with both propellers on a shared gimbal.</p>
+    <div class="gallery">
+      <figure>
+        <a href="assets/obstacle-course.webp"><img src="assets/obstacle-course.webp" loading="lazy" alt="Simulated obstacle course showing the planned and tracked hopper trajectories."></a>
+        <figcaption><strong>Obstacle avoidance</strong><br>Planned and tracked trajectories through a pillar and wall course.</figcaption>
+      </figure>
+      <figure>
+        <a href="assets/flip.webp"><img src="assets/flip.webp" loading="lazy" alt="Simulation overview of a 360-degree hopper flip and landing."></a>
+        <figcaption><strong>360° flip</strong><br>Simulated trajectory and control response during the manoeuvre.</figcaption>
+      </figure>
+    </div>
+    <p class="center"><a class="button subtle" href="assets/trajectory.html">Explore the obstacle course in 3D ↗</a></p>
+  </section>
+
+  <section class="band" id="hardware">
+    <div class="container reading">
+      <h2>Hardware Prototype</h2>
+      <figure class="prototype">
+        <a href="assets/prototype.webp"><img src="assets/prototype.webp" alt="Suspended TVC hopper prototype with numbered callouts on its sensors, electronics, propulsion and gimbal."></a>
+        <figcaption>The first prototype uses a fixed upper propeller and a gimballed lower propeller.</figcaption>
+      </figure>
+      <ol class="parts">
+        <li>MPU6050 inertial measurement unit</li>
+        <li>Raspberry Pi Pico 2</li>
+        <li>Raspberry Pi 5</li>
+        <li>Electronic speed controller and LiPo battery</li>
+        <li>Gimbal</li>
+        <li>900 KV brushless motors</li>
+        <li>Range sensor</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="container reading" id="test">
+    <h2>Real Hardware Test</h2>
+    <p>A 32.15-second PID run recorded 322 attitude samples. The combined X/Y RMS error was <strong>7.20°</strong>, and the median recovery time across seven detected peaks was <strong>2.10 s</strong>. Recovery uses a 5° band with a dwell time of at least 0.5 s.</p>
+    <figure>
+      <img class="plot" src="assets/pid-test.png" loading="lazy" alt="Combined PID attitude error over time, with seven peak markers and a horizontal 5 degree recovery threshold.">
+      <figcaption>Combined attitude error from the recorded PID run. Circles mark the seven peaks used to measure recovery.</figcaption>
+    </figure>
+  </section>
+  <section class="band" id="comparison">
+    <div class="container reading">
+      <h2>PID vs Reinforcement Learning</h2>
+      <p>We ran the simulation-trained RL policy on 321 observations from the PID hardware log. The policy received the recorded angles, estimated angular rates and the previous PID servo command. This compares the commands each controller would issue from the same recorded observations.</p>
+      <figure class="plot-frame">
+        <img class="plot" src="assets/pid-rl.webp" loading="lazy" alt="Two time series comparing recorded PID and offline RL servo commands on the X and Y axes.">
+        <figcaption>Recorded PID commands and commands generated by offline RL replay.</figcaption>
+      </figure>
+      <table>
+        <caption>Servo commands on the same 321 observations</caption>
+        <thead><tr><th scope="col">Metric</th><th scope="col">Result</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Mean absolute command difference, X</th><td>7.96°</td></tr>
+          <tr><th scope="row">Mean absolute command difference, Y</th><td>24.08°</td></tr>
+          <tr><th scope="row">At least one servo at a command limit</th><td>PID 23.36% · RL 27.10%</td></tr>
+        </tbody>
+      </table>
+      <p class="note">In the final 97 samples, both policies reached a command limit in 30.93% of observations. Physical recovery was measured under PID. The RL policy’s recovery on hardware remains unmeasured.</p>
+      <details>
+        <summary>Exploratory closed-loop simulation</summary>
+        <p>Across 896 paired trials seeded from seven logged peaks, combined RMS error averaged 13.88° for the simulated PID approximation and 6.36° for RL. The uncalibrated simulator reproduced neither the test rig nor the recorded PID recovery sufficiently for this gap to predict a hardware advantage.</p>
+      </details>
+    </div>
+  </section>
+</main>
+<footer class="band"><div class="container">Page format inspired by the <a href="https://sony.github.io/CaR/">CaR project page</a>.</div></footer>
+</body>
+</html>
